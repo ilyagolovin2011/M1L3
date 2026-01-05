@@ -23,4 +23,20 @@ def ban_user(message):
     else:
         bot.reply_to(message, "Эта команда должна быть использована в ответ на сообщение пользователя, которого вы хотите забанить.")
 
+@bot.message_handler(func=lambda message: True)
+def check_link(message):
+    if message.text:
+        if 'http://' in message.text or 'https://' in message.text:
+            chat_id = message.chat.id
+            user_id = message.from_user.id
+            username = message.from_user.username or message.from_user.first_name
+            
+            user_status = bot.get_chat_member(chat_id, user_id).status
+            
+            if user_status == 'administrator' or user_status == 'creator':
+                return
+            
+            bot.ban_chat_member(chat_id, user_id)
+            bot.send_message(chat_id, f"Пользователь @{message.from_user.username} был забанен за использование ссылок.")
+
 bot.infinity_polling(none_stop=True)
